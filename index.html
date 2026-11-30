@@ -179,7 +179,7 @@ function commonFields(isStudent){
 function renderForm(service){
  const formNames={student_registration:"الطفولة المبكرة والتأسيس",program_application:"التعليم الأساسي والعام",university_guidance:"التعليم الجامعي والدراسات العليا",employment_training:"التدريب المهني والتقني",general_service:"خدمات تعليمية وتربوية متنوعة"};
  $("service-form-title").textContent=(formNames[service.service_code]||service.service_name)+" — "+service.registration_method_label;
- $("service-form-description").textContent=service.service_code==="program_application"?"طلب الالتحاق ببرامج تعليمية وتدريبية وثقافية ومهنية وتقنية متنوعة؛ جميع البرامج تُقدَّم عن بُعد فقط، مع خيارات زمنية مرنة.":(service.description||"أدخل البيانات بدقة؛ الطلبات تُراجع من الإدارة.");
+ $("service-form-description").textContent=service.service_code==="program_application"?"طلب الالتحاق ببرامج تعليمية وتدريبية وثقافية ومهنية وتقنية متنوعة؛ جميع البرامج تُقدَّم عن بُعد فقط، مع خيارات زمنية مرنة.":service.service_code==="university_guidance"?"طلب التوجيه والقبول الجامعي؛ الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة، والرسوم المشروطة لا تنطبق إلا عند الحاجة.":(service.description||"أدخل البيانات بدقة؛ الطلبات تُراجع من الإدارة.");
  const consentText=service.consent_text||"أوافق على مراجعة الطلب والتواصل معي بشأنه.";
  const mergedFields=new Map(commonFields(service.service_code==="student_registration").map(f=>[f.key,f]));
  (service.form_fields||[]).forEach(f=>{
@@ -214,7 +214,7 @@ function renderForm(service){
   mergedFields.set("installment_count",{key:"installment_count",type:"select",label:"عدد دفعات الفصل الدراسي",options:[{label:"دفعتان",value:"2"},{label:"ثلاث دفعات",value:"3"}]});
  }
  if(service.service_code==="program_application"){
-  ["curriculum_track","curriculum_country","curriculum_reference","program_category","study_period"].forEach(k=>mergedFields.delete(k));
+  ["curriculum_track","curriculum_country","curriculum_reference"].forEach(k=>mergedFields.delete(k));
   mergedFields.set("applicant_name",{key:"applicant_name",type:"text",label:"الإسم الرباعي للطالب / ـة",required:true});
   mergedFields.set("gender",{key:"gender",type:"select",label:"النوع",required:true,options:[{label:"طالب",value:"male"},{label:"طالبة",value:"female"}]});
   mergedFields.set("date_of_birth",{key:"date_of_birth",type:"date",label:"تاريخ الميلاد"});
@@ -228,18 +228,14 @@ function renderForm(service){
   mergedFields.set("guardian_phone",{key:"guardian_phone",type:"tel",label:"هاتف ولي الأمر"});
   mergedFields.set("address",{key:"address",type:"text",label:"العنوان"});
   mergedFields.set("education_level",{...(mergedFields.get("education_level")||{}),key:"education_level",type:"text",label:"المرحلة أو الصف الدراسي السابق",required:true});
-  mergedFields.set("program_interest",{...(mergedFields.get("program_interest")||{}),key:"program_interest",type:"select",label:"المرحلة التعليمية المطلوبة",required:true,options:[
-   {label:"الصف الأول الإبتدائي",value:"school_tutoring"},{label:"الصف الثاني الإبتدائي",value:"school_tutoring"},{label:"الصف الثالث الإبتدائي",value:"school_tutoring"},{label:"الصف الرابع الإبتدائي",value:"school_tutoring"},{label:"الصف الخامس الإبتدائي",value:"school_tutoring"},{label:"الصف السادس الإبتدائي",value:"school_tutoring"},{label:"الصف الأول المتوسط",value:"school_tutoring"},{label:"الصف الثاني المتوسط",value:"school_tutoring"},{label:"الصف الثالث المتوسط",value:"school_tutoring"},{label:"الصف الأول الثانوي",value:"school_tutoring"},{label:"الصف الثاني الثانوي",value:"school_tutoring"},{label:"الصف الثالث الثانوي",value:"school_tutoring"}
-  ]});
   mergedFields.set("has_existing_file",{key:"has_existing_file",type:"select",label:"هل سبق فتح ملف للطالب في المنظومة؟",required:true,options:[{label:"لا، تسجيل أول مرة",value:"no"},{label:"نعم، يوجد ملف سابق",value:"yes"}]});
   mergedFields.set("notes",{...(mergedFields.get("notes")||{}),key:"notes",type:"textarea",label:"ملاحظات أو احتياجات تعليمية"});
  }
  if(service.service_code==="university_guidance"){
-  ["curriculum_track","curriculum_country","curriculum_reference","study_period","tuition_period","installment_count"].forEach(k=>mergedFields.delete(k));
+  ["curriculum_track","curriculum_country","curriculum_reference","tuition_period","installment_count"].forEach(k=>mergedFields.delete(k));
   mergedFields.set("applicant_phone",{...(mergedFields.get("applicant_phone")||{}),key:"applicant_phone",type:"tel",label:"رقم الواتساب المضاف للقروبات التعليمية",required:true});
  }
   if(service.service_code==="university_guidance"){
-   ["country_interest","academic_system","budget_range","notes","study_period"].forEach(k=>mergedFields.delete(k));
    mergedFields.set("has_existing_file",{key:"has_existing_file",type:"select",label:"هل سبق فتح ملف للمستفيد؟",required:true,options:[{label:"لا، مستفيد جديد",value:"no"},{label:"نعم، لدي ملف سابق",value:"yes"}]});
    mergedFields.set("tuition_period",{key:"tuition_period",type:"select",label:"الفترة الدراسية المحتسبة",required:true,options:[{label:"الفصل الدراسي",value:"term"},{label:"السنة الدراسية",value:"annual"}]});
    mergedFields.set("installment_count",{key:"installment_count",type:"select",label:"عدد دفعات الفصل الدراسي",options:[{label:"دفعتان",value:"2"},{label:"ثلاث دفعات",value:"3"}]});
@@ -252,7 +248,7 @@ function renderForm(service){
   const unique=Array.from(mergedFields.values());
  const attachmentField=["student_registration","program_application","university_guidance"].includes(service.service_code)?'<div class="field full files"><strong>المرفقات المطلوبة</strong><small>تُسلَّم المرفقات مع الاستمارة والإيصال؛ رفع الملفات إلكترونيًا غير متاح حاليًا.</small><ul><li>صورة إثبات ولي الأمر أو الجواز — صورة شخصية</li><li>صورة إثبات الطالب / ـة أو الجواز — تعبئة الاستمارة</li><li>صورة آخر شهادة دراسية — صورة الإيصال</li><li>صورة شهادة الميلاد أو تبليغ الولادة أو كرت التطعيم</li></ul></div>':'<div class="field full"><small>المرفقات غير مفعّلة مؤقتًا حتى اكتمال ربط تخزين خاص ومستقل وآمن.</small></div>';
  const hiddenFields=service.service_code==="student_registration"?'<input type="hidden" data-key="curriculum_track" value="saudi_curriculum"><input type="hidden" data-key="curriculum_country" value="المملكة العربية السعودية"><input type="hidden" data-key="curriculum_reference" value="غير مطلوب وفق التوجيه">':
- service.service_code==="program_application"?'<input type="hidden" data-key="program_category" value="school_tutoring"><input type="hidden" data-key="curriculum_track" value="saudi_curriculum"><input type="hidden" data-key="curriculum_country" value="المملكة العربية السعودية"><input type="hidden" data-key="curriculum_reference" value="غير مطلوب وفق التوجيه">':
+ service.service_code==="program_application"?'<input type="hidden" data-key="curriculum_track" value="saudi_curriculum"><input type="hidden" data-key="curriculum_country" value="المملكة العربية السعودية"><input type="hidden" data-key="curriculum_reference" value="غير مطلوب وفق التوجيه">':
  service.service_code==="university_guidance"?'':'';
  $("service-fields").innerHTML=unique.map(inputField).join("")+attachmentField+hiddenFields+
  '<div class="field full"><label><input id="serviceConsent" type="checkbox" required> '+esc(consentText)+'</label></div>'+
