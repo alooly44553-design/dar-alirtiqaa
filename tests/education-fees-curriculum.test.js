@@ -37,6 +37,9 @@ assert(registrations.includes("curriculumReference") && registrations.includes("
 assert(serviceFees.includes('serviceCode === "student_registration"') && serviceFees.includes('serviceCode === "university_guidance"') && serviceFees.includes('serviceCode === "activity_join"'), "Public fee API must return the approved schedule for school, university, program, course, and center subscriptions.");
 assert(serviceFees.includes('الاشتراك في المركز التعليمي') && serviceFees.includes('amount: 150'), "Educational center subscription must be 150 SAR monthly.");
 assert(serviceFees.includes('amount: 50') && serviceFees.includes('applies_when: "no_existing_file"'), "Educational center file-opening fee must be 50 SAR once for new beneficiaries.");
+assert.match(serviceRequests, /const tuitionPeriod = payload\.tuition_period/u, "University service requests must validate the selected tuition period");
+assert.match(serviceRequests, /tuitionPeriod === "term" && !\["2", "3"\]\.includes\(installmentCount\)/u, "University semester requests must require two or three installments");
+assert.match(serviceRequests, /tuitionPeriod === "annual" && installmentCount/u, "Annual university requests must not retain semester installment selections");
 assert(migration.includes("'activity_join','REGISTRATION','subscription','الاشتراك في المركز التعليمي'"), "Migration must preserve the approved monthly center subscription.");
 assert(migration.includes("DO $$") && migration.includes("END $$;"), "Migration must use valid PostgreSQL dollar-quoted block syntax.");
 assert(migration.includes("ADD COLUMN IF NOT EXISTS has_existing_file boolean"), "Migration must add the existing-file flag used by registration APIs.");

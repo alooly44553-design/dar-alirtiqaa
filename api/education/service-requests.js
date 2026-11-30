@@ -110,6 +110,16 @@ export default async function handler(req, res) {
         : curriculumCountry;
       payload.curriculum_reference = curriculumReference;
     }
+    if (serviceCode === "university_guidance") {
+      const tuitionPeriod = payload.tuition_period;
+      const installmentCount = payload.installment_count;
+      if (!["term", "annual"].includes(tuitionPeriod) ||
+          (tuitionPeriod === "term" && !["2", "3"].includes(installmentCount)) ||
+          (tuitionPeriod === "annual" && installmentCount)) {
+        return sendJson(res, 400, { error: "INVALID_TUITION_PERIOD" });
+      }
+    }
+
     if (["program_application", "course_registration", "activity_join"].includes(serviceCode)) {
       if (!["yes", "no"].includes(payload.has_existing_file)) {
         return sendJson(res, 400, { error: "INVALID_SERVICE_FIELDS" });
