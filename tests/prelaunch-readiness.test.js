@@ -185,6 +185,11 @@ assert.match(index, /requestedCurriculum=new URLSearchParams/u, "Registration li
 assert.match(adminRegistrationApi, /curriculum_track,[\s\S]{0,300}curriculum_country,[\s\S]{0,300}payment_plan/u, "Admin registration must expose curriculum and payment selections");
 assert.match(curriculumMigration, /education_student_registrations_curriculum_idx/u, "Curriculum migration must index the separate curriculum records");
 assert.match(index, /key:"tuition_period"/u, "Student registration form must capture annual or term tuition period");
+assert.match(index, /value:"primary"/u, "Student registration must offer the primary stage");
+assert.match(index, /value:"middle"/u, "Student registration must offer the middle stage");
+assert.match(index, /value:"secondary"/u, "Student registration must offer the secondary stage");
+assert.match(index, /gradesByStage/u, "Student grade options must be filtered by the selected stage");
+assert.doesNotMatch(index, /data\.education_stage="early_childhood"/u, "Student registration must preserve the selected education stage");
 assert.match(index, /key:"installment_count"/u, "Student registration form must capture installment count");
 assert.match(marketingApi, /is_center_management_admin/u, "Marketing workspace API must verify admin role server-side");
 assert.match(marketingApi, /ADMIN_AUTH_REQUIRED/u, "Marketing workspace API must fail closed without admin authentication");
