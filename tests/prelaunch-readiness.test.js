@@ -52,6 +52,14 @@ assert.match(read("docs/OFFICIAL_RELEASE_CHECKLIST.md"), /لا توجد رواب
 
 
 const index = read("index.html");
+const identityPages = ["index.html","admin.html","portal.html","student.html","teacher.html","parent.html","reports.html","reset-password.html","zoom-operations.html","operations-templates.html","privacy.html","terms.html"];
+for (const page of identityPages) {
+  const source = read(page);
+  assert.match(source, /منظومة دار الإرتقاء الفكري التعليمية/u, page + " must show the approved education brand");
+  assert.doesNotMatch(source, /منظومة مدارس(?: \/| ومراكز) دار الإرتقاء الفكري التعليمية/u, page + " must not retain the retired display name");
+}
+assert.match(read("privacy.html"), /مسودة/u, "Privacy policy must remain visibly marked as a draft");
+assert.match(read("terms.html"), /مسودة/u, "Terms must remain visibly marked as a draft");
 const serviceDetails = read("service-details.html");
 assert.match(serviceDetails, /تُعرض الرسوم المعتمدة داخل الاستمارة/u, "Service details must defer fee amounts to the selected registration form");
 assert.doesNotMatch(serviceDetails, /fees:\[\[/u, "Service details must not hard-code fee amounts");
