@@ -280,36 +280,40 @@ function renderForm(service){
 async function loadFees(serviceId, serviceCode){
  const box=$("service-fees");
  const field=k=>$("service-fields").querySelector('[data-key="'+k+'"]')?.value||"";
- const selectedLabel=k=>$("service-fields").querySelector('[data-key="'+k+'"]')?.selectedOptions?.[0]?.textContent||"";
  const money=n=>Number(n).toLocaleString("en-US")+" ريال";
  const rows=[];
+ let pendingFeeMessage="";
  if(serviceCode==="student_registration"){
-  if(field("has_existing_file")==="no")rows.push(["رسوم فتح الملف أو التسجيل للمستجدين",100,"مرة واحدة"]);
-  rows.push(["رسوم الكتب والمقررات الدراسية",100,"رسوم إدارية"],["رسوم تحديد المستوى التعليمي أو معادلة الشهادة",200,"رسوم إدارية"],["الرسوم الدراسية للطفولة المبكرة والتأسيس",1800,"سنويًا"]);
- }else if(serviceCode==="program_application"){
-  if(field("has_existing_file")==="no")rows.push(["رسوم فتح الملف أو التسجيل للمستجدين",100,"رسوم إدارية"]);
-  rows.push(["رسوم تحديد المستوى التعليمي أو معادلة الشهادة",200,"رسوم إدارية"]);
-  rows.push(
-   ["الرسوم الدراسية للمرحلة الابتدائية",1200,"سنويًا"],
-   ["الرسوم الدراسية للمرحلة المتوسطة",1500,"سنويًا"],
-   ["الرسوم الدراسية للصف الأول الثانوي",1800,"سنويًا"],
-   ["الرسوم الدراسية للصف الثاني الثانوي",2000,"سنويًا"],
-   ["الرسوم الدراسية للصف الثالث الثانوي",2400,"سنويًا"]
-  );
+  const stage=field("education_stage"),grade=field("education_grade"),period=field("tuition_period")||"annual";
+  if(field("has_existing_file")==="no")rows.push(["فتح الملف والتسجيل",100,"مرة واحدة للمستجدين فقط"]);
+  if(stage==="early_childhood"){
+   rows.push(["رسوم الزي والكتب",100,"سنويًا"]);
+   if(grade){const nursery=["الحضانة","تمهيدي 1 KG1"].includes(grade);rows.push(["الرسوم الدراسية — "+grade,period==="term"?(nursery?1050:900):(nursery?2100:1800),period==="term"?"للفصل الدراسي":"للسنة الدراسية"]);}
+  }else{
+   const fees={primary:{term:750,annual:1500},middle:{term:900,annual:1800},secondary:{term:1050,annual:2100}};
+   if(fees[stage]&&grade){
+    const gradeThree=stage==="secondary"&&grade==="الثالث الثانوي";
+    const amount=gradeThree?(period==="term"?1500:3000):(fees[stage][period]||fees[stage].annual);
+    rows.push(["الرسوم الدراسية — "+grade,amount,period==="term"?"للفصل الدراسي":"للسنة الدراسية"]);
+    rows.push(["تحديد المستوى",200,"حسب الحاجة فقط"],["معادلة الشهادة أو الأعمار",200,"حسب الحاجة فقط"]);
+   }
+  }
  }else if(serviceCode==="university_guidance"){
-  if(field("has_existing_file")==="no")rows.push(["رسوم فتح الملف أو التسجيل للمستجدين",200,"رسوم إدارية"]);
-  rows.push(["رسوم الكتب والمقررات الدراسية",200,"رسوم إدارية"],["رسوم تحديد المستوى التعليمي أو معادلة الشهادة",300,"رسوم إدارية"]);
-  const degree=field("degree_level");
-  if(degree){const graduate=["masters","doctorate","postgraduate_studies","other_graduate","graduate_research"].includes(degree);rows.push([graduate?"مستوى الدراسات العليا":"مستوى الدراسات الجامعية",graduate?3000:2700,"سنويًا"]);}
-  else rows.push(["مستوى الدراسات الجامعية",2700,"سنويًا"],["مستوى الدراسات العليا",3000,"سنويًا"]);
- }else if(serviceCode==="employment_training"){
-  rows.push(["رسوم فتح الملف أو التسجيل للمستجدين",150,"رسوم إدارية"],["رسوم المنهج والمستلزمات التدريبية",150,"رسوم إدارية"],["رسوم تحديد المستوى التعليمي أو معادلة الشهادة",200,"رسوم إدارية"],["الرسوم التدريبية المهنية",1800,"سنويًا"],["الرسوم التدريبية التقنية",2100,"سنويًا"]);
- }else if(serviceCode==="general_service"){
-  rows.push(["رسوم فتح الملف أو التسجيل للمستجدين",50,"رسوم إدارية"],["الرسوم التعليمية لثلاثة مسارات متنوعة",150,"شهريًا"],["الرسوم التعليمية لخمسة مسارات متنوعة",250,"شهريًا"]);
+  if(field("has_existing_file")==="no")rows.push(["فتح الملف",100,"مرة واحدة للمستجدين فقط"]);
+  rows.push(["تحديد المستوى",200,"حسب الحاجة فقط"],["معادلة الشهادة أو الأعمار",200,"حسب الحاجة فقط"]);
+  const degree=field("degree_level"),period=field("tuition_period")||"annual";
+  if(degree==="graduate_research"){
+   pendingFeeMessage="رسوم مسار البحث العلمي غير مدرجة في كتالوج الرسوم المعتمد؛ لا يُحصّل أي مبلغ لهذا المسار قبل اعتماده.";
+  }else if(degree){const graduate=["masters","doctorate","postgraduate_studies","other_graduate"].includes(degree);rows.push([graduate?"الدراسات العليا والماجستير":"الدبلوم والدبلوم العالي والبكالوريوس",graduate?(period==="term"?1000:3000):(period==="term"?900:2700),period==="term"?"للفصل الدراسي":"للسنة الدراسية"]);}
+ }else if(serviceCode==="activity_join"){
+  if(field("has_existing_file")==="no")rows.push(["فتح الملف",50,"مرة واحدة للمستفيد الجديد فقط"],["الاشتراك في المركز التعليمي",150,"شهريًا"]);
+  else if(field("has_existing_file")==="yes")rows.push(["الاشتراك في المركز التعليمي",150,"شهريًا"]);
+ }else if(["program_application","course_registration"].includes(serviceCode)){
+  if(field("has_existing_file")==="no")rows.push(["فتح الملف",50,"مرة واحدة للمستفيد"],["الاشتراك التعليمي أو التدريبي",150,"شهريًا"]);
+  else if(field("has_existing_file")==="yes")rows.push(["الاشتراك التعليمي أو التدريبي",150,"شهريًا"]);
  }
- box.innerHTML="<strong>الرسوم المعتمدة</strong>"+(rows.length?rows.map(x=>'<div class="fee-row"><span>'+esc(x[0])+'<small style="display:block;color:var(--muted)">'+esc(x[2])+'</small></span><strong>'+money(x[1])+'</strong></div>').join(""):"<div style='color:var(--muted);margin-top:5px'>لا توجد رسوم معتمدة لهذا الاختيار.</div>");
+ box.innerHTML="<strong>الرسوم المعتمدة</strong>"+(rows.length?rows.map(x=>'<div class="fee-row"><span>'+esc(x[0])+'<small style="display:block;color:var(--muted)">'+esc(x[2])+'</small></span><strong>'+money(x[1])+'</strong></div>').join(""):"<div style='color:var(--muted);margin-top:5px'>لا توجد رسوم معتمدة لهذا الاختيار.</div>")+"<small style='display:block;color:var(--muted);margin-top:8px'>"+esc(pendingFeeMessage||"لا تُعرض أو تُحصّل أي رسوم أخرى غير البنود المعتمدة.")+"</small>";
 }
-
 async function loadServices(){
  try{
   const response=await fetch("/api/education/services",{cache:"no-store"});

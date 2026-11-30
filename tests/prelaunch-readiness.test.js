@@ -13,18 +13,19 @@ const requiredFiles = [
   ".github/workflows/android-official-release.yml", "docs/OFFICIAL_RELEASE_CHECKLIST.md",
   "docs/DAILY_ROLLOUT_AND_TEACHING_OPERATIONS_2026_2027.md",
   "database/migrations/20261103_curriculum_and_payment_tracks.sql",
-  "supabase/migrations/20261021_guardian_portal_read_only_access.sql"
+  "supabase/migrations/20261021_guardian_portal_read_only_access.sql",
+  "service-details.html"
 ];
 for (const file of requiredFiles) assert(fs.existsSync(path.join(root, file)), "Missing required platform file: " + file);
 
 const packageJson = JSON.parse(read("package.json"));
 const manifest = JSON.parse(read("app.webmanifest"));
-const appName = "منظومة مدارس ومراكز دار الإرتقاء الفكري التعليمية";
+const appName = "منظومة دار الإرتقاء الفكري التعليمية";
 assert.match(packageJson.version, /^\d+\.\d+\.\d+$/u, "Package version must use semantic versioning");
 assert.equal(manifest.version, packageJson.version, "Manifest and package versions differ");
 assert.equal(manifest.name, appName, "PWA display name mismatch");
 assert.equal(manifest.short_name, appName, "PWA short name mismatch");
-assert.match(read("capacitor.config.ts"), /appName:\s*'منظومة مدارس ومراكز دار الإرتقاء الفكري التعليمية'/u, "Capacitor appName mismatch");
+assert.match(read("capacitor.config.ts"), /appName:\s*'منظومة دار الإرتقاء الفكري التعليمية'/u, "Capacitor appName mismatch");
 const cacheName = read("sw.js").split('const CACHE_NAME = "dar-alirtiqaa-v')[1]?.split('"')[0];
 assert.equal(cacheName, packageJson.version, "Service worker cache version must match the app version and force stale caches to refresh");
 const android = read(".github/workflows/android-apk.yml");
@@ -51,6 +52,9 @@ assert.match(read("docs/OFFICIAL_RELEASE_CHECKLIST.md"), /لا توجد رواب
 
 
 const index = read("index.html");
+const serviceDetails = read("service-details.html");
+assert.match(serviceDetails, /تُعرض الرسوم المعتمدة داخل الاستمارة/u, "Service details must defer fee amounts to the selected registration form");
+assert.doesNotMatch(serviceDetails, /fees:\[\[/u, "Service details must not hard-code fee amounts");
 const projectHub = read("health-centers/businesses.html");
 for (const canonicalUrl of [
   "https://alirtiqaa-government-public-service.vercel.app/?utm_source=chatgpt.com",
@@ -121,7 +125,7 @@ assert(manifestCacheVersion, "Manifest must have a cache-busting version");
 assert(serviceWorkerCacheVersion, "Service worker must have a cache-busting version");
 assert.equal(manifestCacheVersion, serviceWorkerCacheVersion, "Manifest and service-worker cache-busters must stay aligned");
 
-for (const label of ["الطفولة والتأسيس","التعليم الأساسي والعام","التعليم الجامعي والعالي","التدريب المهني والتقني","القرآن والإسلامية","التقوية والعربية والتأهيل","الإرشاد الأكاديمي"]) {
+for (const label of ["الطفولة المبكرة والتأسيس","التعليم الأساسي والعام","التعليم الجامعي والدراسات العليا","التدريب المهني والتقني","خدمات تعليمية وتربوية متنوعة"]) {
   assert(index.includes(label), "Missing educational scope: " + label);
 }
 const templates = read("operations-templates.html");
