@@ -179,7 +179,7 @@ function commonFields(isStudent){
 function renderForm(service){
  const formNames={student_registration:"الطفولة المبكرة والتأسيس",program_application:"التعليم الأساسي والعام",university_guidance:"التعليم الجامعي والدراسات العليا",employment_training:"التدريب المهني والتقني",general_service:"خدمات تعليمية وتربوية متنوعة"};
  $("service-form-title").textContent=(formNames[service.service_code]||service.service_name)+" — "+service.registration_method_label;
- $("service-form-description").textContent=service.service_code==="program_application"?"طلب الالتحاق ببرامج تعليمية وتدريبية وثقافية ومهنية وتقنية متنوعة؛ جميع البرامج تُقدَّم عن بُعد فقط، مع خيارات زمنية مرنة.":service.service_code==="university_guidance"?"طلب التوجيه والقبول الجامعي؛ الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة، والرسوم المشروطة لا تنطبق إلا عند الحاجة.":(service.description||"أدخل البيانات بدقة؛ الطلبات تُراجع من الإدارة.");
+ $("service-form-description").textContent=service.service_code==="program_application"?"طلب الالتحاق ببرامج تعليمية وتدريبية وثقافية ومهنية وتقنية متنوعة؛ جميع البرامج تُقدَّم عن بُعد فقط، مع خيارات زمنية مرنة.":service.service_code==="university_guidance"?"طلب التعليم الجامعي والدراسات العليا؛ الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة، والرسوم المشروطة لا تنطبق إلا عند الحاجة.":(service.description||"أدخل البيانات بدقة؛ الطلبات تُراجع من الإدارة.");
  const consentText=service.consent_text||"أوافق على مراجعة الطلب والتواصل معي بشأنه.";
  const mergedFields=new Map(commonFields(service.service_code==="student_registration").map(f=>[f.key,f]));
  (service.form_fields||[]).forEach(f=>{
