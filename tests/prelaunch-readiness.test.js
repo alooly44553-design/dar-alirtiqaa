@@ -186,10 +186,12 @@ assert.match(adminRegistrationApi, /curriculum_track,[\s\S]{0,300}curriculum_cou
 assert.match(curriculumMigration, /education_student_registrations_curriculum_idx/u, "Curriculum migration must index the separate curriculum records");
 assert.match(index, /key:"tuition_period"/u, "Student registration form must capture annual or term tuition period");
 assert.match(index, /program_category/u, "Program application must retain its catalog-selected category");
-assert.match(index, /study_period/u, "Program and university forms must retain the catalog-selected service period");
+assert.doesNotMatch(index, /mergedFields\.delete\("study_period"\)/u, "Program and university forms must retain the catalog-selected service period");
 assert.doesNotMatch(index, /mergedFields\.delete\("program_category"\)/u, "Program category must not be removed from the application form");
 assert.doesNotMatch(index, /mergedFields\.delete\("country_interest"\)/u, "University destination country must remain available");
-assert.match(index, /الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة/u, "University description must not repeat an inconsistent hard-coded fee");
+assert.match(index, /الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة/u, "University form description must not repeat an inconsistent hard-coded fee");
+assert.match(index, /formDescriptions\[s\.service_code\]/u, "University service card must not show the stale catalog fee description");
+assert.doesNotMatch(index, /2800 ريال/u, "University UI must not repeat a stale hard-coded tuition amount");
 assert.match(index, /value:"primary"/u, "Student registration must offer the primary stage");
 assert.match(index, /value:"middle"/u, "Student registration must offer the middle stage");
 assert.match(index, /value:"secondary"/u, "Student registration must offer the secondary stage");
