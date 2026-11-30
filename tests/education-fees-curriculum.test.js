@@ -29,9 +29,9 @@ for (const text of [
   "فتح حزمة التعليم الجامعي والدراسات العليا"
 ]) assert(home.includes(text) || higher.includes(text), "Missing unified form requirement: " + text);
 
-assert(home.includes("curriculum_track") && home.includes("curriculum_reference"), "All education service forms must offer curriculum selection and reference.");
+assert(home.includes("curriculum_track") && home.includes("curriculum_reference"), "Education program applications must carry the required curriculum reference.");
 assert(home.includes("tuition_period") && home.includes("installment_count"), "Student registration must capture term/annual period and installment count.");
-assert(serviceRequests.includes("curriculum_reference") && serviceRequests.includes("curriculumCountry"), "Service requests must validate and store the curriculum reference.");
+assert.match(serviceRequests, /const curriculumRequired = \["program_application", "course_registration", "activity_join"\]\.includes\(serviceCode\)/u, "Curriculum references must be required only for educational program, course, and activity requests.");
 assert(registrations.includes("curriculum_reference, tuition_period, installment_count"), "Student registration must persist curriculum and fee period fields.");
 assert(registrations.includes("curriculumReference") && registrations.includes("installmentCount"), "Student registration API must validate the new fields.");
 assert(serviceFees.includes('serviceCode === "student_registration"') && serviceFees.includes('serviceCode === "university_guidance"') && serviceFees.includes('serviceCode === "activity_join"'), "Public fee API must return the approved schedule for school, university, program, course, and center subscriptions.");
@@ -40,6 +40,7 @@ assert(serviceFees.includes('amount: 50') && serviceFees.includes('applies_when:
 assert.match(serviceRequests, /const tuitionPeriod = payload\.tuition_period/u, "University service requests must validate the selected tuition period");
 assert.match(serviceRequests, /tuitionPeriod === "term" && !\["2", "3"\]\.includes\(installmentCount\)/u, "University semester requests must require two or three installments");
 assert.match(serviceRequests, /tuitionPeriod === "annual" && installmentCount/u, "Annual university requests must not retain semester installment selections");
+assert.doesNotMatch(home, /data\.program_interest="school_tutoring"/u, "Program submissions must preserve the program selected by the applicant");
 assert(migration.includes("'activity_join','REGISTRATION','subscription','الاشتراك في المركز التعليمي'"), "Migration must preserve the approved monthly center subscription.");
 assert(migration.includes("DO $$") && migration.includes("END $$;"), "Migration must use valid PostgreSQL dollar-quoted block syntax.");
 assert(migration.includes("ADD COLUMN IF NOT EXISTS has_existing_file boolean"), "Migration must add the existing-file flag used by registration APIs.");

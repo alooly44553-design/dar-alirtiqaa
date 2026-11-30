@@ -186,6 +186,7 @@ assert.match(adminRegistrationApi, /curriculum_track,[\s\S]{0,300}curriculum_cou
 assert.match(curriculumMigration, /education_student_registrations_curriculum_idx/u, "Curriculum migration must index the separate curriculum records");
 assert.match(index, /key:"tuition_period"/u, "Student registration form must capture annual or term tuition period");
 assert.match(index, /program_category/u, "Program application must retain its catalog-selected category");
+assert.doesNotMatch(index, /data\.program_interest="school_tutoring"/u, "Program submission must preserve the selected program");
 assert.doesNotMatch(index, /mergedFields\.delete\("study_period"\)/u, "Program and university forms must retain the catalog-selected service period");
 assert.doesNotMatch(index, /mergedFields\.delete\("program_category"\)/u, "Program category must not be removed from the application form");
 assert.doesNotMatch(index, /mergedFields\.delete\("country_interest"\)/u, "University destination country must remain available");

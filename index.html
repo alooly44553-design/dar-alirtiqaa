@@ -189,7 +189,7 @@ function renderForm(service){
  if(service.service_code==="student_registration"){
   mergedFields.set("has_existing_file",{key:"has_existing_file",type:"select",label:"هل سبق فتح ملف للطالب في المنظومة؟",required:true,options:[{label:"لا، تسجيل أول مرة",value:"no"},{label:"نعم، يوجد ملف سابق",value:"yes"}]});
  }
- if(!["student_registration","program_application","university_guidance"].includes(service.service_code)){
+ if(["course_registration","activity_join"].includes(service.service_code)){
   [
    {key:"curriculum_track",type:"select",label:"مرجع المنهج التعليمي",required:true,options:[{label:"المنهج السعودي",value:"saudi_curriculum"},{label:"منهج دولة أخرى / منهج دولي",value:"multi_country_curriculum"}]},
    {key:"curriculum_country",type:"text",label:"الدولة أو النظام التعليمي",required:false},
@@ -413,10 +413,7 @@ $("serviceForm").addEventListener("submit",async e=>{
    requestNumber=result.registration?.registration_number||result.registration?.id||"";
   }else{
    if(serviceCode==="program_application"){
-    const grade=$("service-fields").querySelector('[data-key="program_interest"]')?.selectedOptions?.[0]?.textContent||"";
-    data.program_interest="school_tutoring";data.program_category="school_tutoring";
     data.curriculum_track="saudi_curriculum";data.curriculum_country="المملكة العربية السعودية";data.curriculum_reference="غير مطلوب وفق التوجيه";
-    data.notes=[data.notes,"المرحلة التعليمية المطلوبة: "+grade].filter(Boolean).join(" — ");
    }
  
    const response=await fetch("/api/education/service-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,service_code:serviceCode,consent_given:true,consent_text:consentText})});

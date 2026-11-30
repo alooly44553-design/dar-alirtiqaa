@@ -96,7 +96,8 @@ export default async function handler(req, res) {
       payload[key] = v;
     }
 
-    if (serviceCode !== "university_guidance") {
+    const curriculumRequired = ["program_application", "course_registration", "activity_join"].includes(serviceCode);
+    if (curriculumRequired) {
       const curriculumTrack = payload.curriculum_track;
       const curriculumCountry = cleanText(payload.curriculum_country, 100);
       const curriculumReference = cleanText(payload.curriculum_reference, 200);
