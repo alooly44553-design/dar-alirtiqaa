@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const baseUrl = (process.env.BASE_URL || "https://alirtiqaa-educational-platform.vercel.app").replace(/\/+$/u, "");
-const targetName = "منظومة مدارس ومراكز دار الإرتقاء الفكري التعليمية";
+const targetName = "منظومة دار الإرتقاء الفكري التعليمية";
 const expectedVersion = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 let manifest = null;
 let home = null;

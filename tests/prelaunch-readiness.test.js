@@ -13,18 +13,19 @@ const requiredFiles = [
   ".github/workflows/android-official-release.yml", "docs/OFFICIAL_RELEASE_CHECKLIST.md",
   "docs/DAILY_ROLLOUT_AND_TEACHING_OPERATIONS_2026_2027.md",
   "database/migrations/20261103_curriculum_and_payment_tracks.sql",
-  "supabase/migrations/20261021_guardian_portal_read_only_access.sql"
+  "supabase/migrations/20261021_guardian_portal_read_only_access.sql",
+  "service-details.html"
 ];
 for (const file of requiredFiles) assert(fs.existsSync(path.join(root, file)), "Missing required platform file: " + file);
 
 const packageJson = JSON.parse(read("package.json"));
 const manifest = JSON.parse(read("app.webmanifest"));
-const appName = "منظومة مدارس ومراكز دار الإرتقاء الفكري التعليمية";
+const appName = "منظومة دار الإرتقاء الفكري التعليمية";
 assert.match(packageJson.version, /^\d+\.\d+\.\d+$/u, "Package version must use semantic versioning");
 assert.equal(manifest.version, packageJson.version, "Manifest and package versions differ");
 assert.equal(manifest.name, appName, "PWA display name mismatch");
 assert.equal(manifest.short_name, appName, "PWA short name mismatch");
-assert.match(read("capacitor.config.ts"), /appName:\s*'منظومة مدارس ومراكز دار الإرتقاء الفكري التعليمية'/u, "Capacitor appName mismatch");
+assert.match(read("capacitor.config.ts"), /appName:\s*'منظومة دار الإرتقاء الفكري التعليمية'/u, "Capacitor appName mismatch");
 const cacheName = read("sw.js").split('const CACHE_NAME = "dar-alirtiqaa-v')[1]?.split('"')[0];
 assert.equal(cacheName, packageJson.version, "Service worker cache version must match the app version and force stale caches to refresh");
 const android = read(".github/workflows/android-apk.yml");
@@ -51,6 +52,17 @@ assert.match(read("docs/OFFICIAL_RELEASE_CHECKLIST.md"), /لا توجد رواب
 
 
 const index = read("index.html");
+const identityPages = ["index.html","admin.html","portal.html","student.html","teacher.html","parent.html","reports.html","reset-password.html","zoom-operations.html","operations-templates.html","privacy.html","terms.html"];
+for (const page of identityPages) {
+  const source = read(page);
+  assert.match(source, /منظومة دار الإرتقاء الفكري التعليمية/u, page + " must show the approved education brand");
+  assert.doesNotMatch(source, /منظومة مدارس(?: \/| ومراكز) دار الإرتقاء الفكري التعليمية/u, page + " must not retain the retired display name");
+}
+assert.match(read("privacy.html"), /مسودة/u, "Privacy policy must remain visibly marked as a draft");
+assert.match(read("terms.html"), /مسودة/u, "Terms must remain visibly marked as a draft");
+const serviceDetails = read("service-details.html");
+assert.match(serviceDetails, /تُعرض الرسوم المعتمدة داخل الاستمارة/u, "Service details must defer fee amounts to the selected registration form");
+assert.doesNotMatch(serviceDetails, /fees:\[\[/u, "Service details must not hard-code fee amounts");
 const projectHub = read("health-centers/businesses.html");
 for (const canonicalUrl of [
   "https://alirtiqaa-government-public-service.vercel.app/?utm_source=chatgpt.com",
@@ -121,7 +133,7 @@ assert(manifestCacheVersion, "Manifest must have a cache-busting version");
 assert(serviceWorkerCacheVersion, "Service worker must have a cache-busting version");
 assert.equal(manifestCacheVersion, serviceWorkerCacheVersion, "Manifest and service-worker cache-busters must stay aligned");
 
-for (const label of ["الطفولة والتأسيس","التعليم الأساسي والعام","التعليم الجامعي والعالي","التدريب المهني والتقني","القرآن والإسلامية","التقوية والعربية والتأهيل","الإرشاد الأكاديمي"]) {
+for (const label of ["الطفولة المبكرة والتأسيس","التعليم الأساسي والعام","التعليم الجامعي والدراسات العليا","التدريب المهني والتقني","خدمات تعليمية وتربوية متنوعة"]) {
   assert(index.includes(label), "Missing educational scope: " + label);
 }
 const templates = read("operations-templates.html");
@@ -181,6 +193,20 @@ assert.match(index, /requestedCurriculum=new URLSearchParams/u, "Registration li
 assert.match(adminRegistrationApi, /curriculum_track,[\s\S]{0,300}curriculum_country,[\s\S]{0,300}payment_plan/u, "Admin registration must expose curriculum and payment selections");
 assert.match(curriculumMigration, /education_student_registrations_curriculum_idx/u, "Curriculum migration must index the separate curriculum records");
 assert.match(index, /key:"tuition_period"/u, "Student registration form must capture annual or term tuition period");
+assert.match(index, /\(service\.form_fields\|\|\[\]\)\.forEach\(f=>\{/u, "Forms must preserve fields defined by the live service catalog");
+assert.doesNotMatch(index, /mergedFields\.delete\("program_category"\)/u, "Program category must not be removed from the application form");
+assert.doesNotMatch(index, /data\.program_interest="school_tutoring"/u, "Program submission must preserve the selected program");
+assert.doesNotMatch(index, /mergedFields\.delete\("study_period"\)/u, "Program and university forms must retain the catalog-selected service period");
+assert.doesNotMatch(index, /mergedFields\.delete\("program_category"\)/u, "Program category must not be removed from the application form");
+assert.doesNotMatch(index, /mergedFields\.delete\("country_interest"\)/u, "University destination country must remain available");
+assert.match(index, /الرسوم المعتمدة تظهر حسب الدرجة والفترة المختارة/u, "University form description must not repeat an inconsistent hard-coded fee");
+assert.match(index, /formDescriptions\[s\.service_code\]/u, "University service card must not show the stale catalog fee description");
+assert.doesNotMatch(index, /2800 ريال/u, "University UI must not repeat a stale hard-coded tuition amount");
+assert.match(index, /value:"primary"/u, "Student registration must offer the primary stage");
+assert.match(index, /value:"middle"/u, "Student registration must offer the middle stage");
+assert.match(index, /value:"secondary"/u, "Student registration must offer the secondary stage");
+assert.match(index, /gradesByStage/u, "Student grade options must be filtered by the selected stage");
+assert.doesNotMatch(index, /data\.education_stage="early_childhood"/u, "Student registration must preserve the selected education stage");
 assert.match(index, /key:"installment_count"/u, "Student registration form must capture installment count");
 assert.match(marketingApi, /is_center_management_admin/u, "Marketing workspace API must verify admin role server-side");
 assert.match(marketingApi, /ADMIN_AUTH_REQUIRED/u, "Marketing workspace API must fail closed without admin authentication");
